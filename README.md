@@ -30,7 +30,8 @@ $env:JAVA_HOME = "C:\Program Files\Java\jdk-21"
 ./mvnw test                                   # Chrome
 ./mvnw test "-Dbrowser=firefox"               # Firefox
 ./mvnw test "-Dheadless=true"                 # no browser window
-./mvnw test "-DsuiteFile=src/test/resources/testng-crossbrowser.xml"   # all, in parallel
+./mvnw test "-DsuiteFile=src/test/resources/testng-crossbrowser.xml"   # Chrome and Firefox in parallel
+./mvnw test "-Dparallel.mode=methods" "-Dthread.count=3"              # 3 tests at once (any number)
 ```
 
 In IntelliJ IDEA: right-click `pom.xml` and choose **Add as Maven Project**, then run
@@ -110,6 +111,6 @@ failures a screenshot and the page URL. Use `clean` to avoid mixing results from
 
 - The site shows Google ads that can cover elements (`#google_vignette`). Chrome and Firefox
   block the ad hosts, and `AdBlocker` also hides ads inside the page in every browser.
-- Browser windows are maximized; headless runs use 1920x1080.
+- Browser windows are 1440x900.
 - Tests run against the live public site, so an outage or a catalogue change can affect them.
 - Accounts are unique per test and deleted afterwards, also when the test fails.

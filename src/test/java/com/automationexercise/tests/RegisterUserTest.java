@@ -26,7 +26,7 @@ public class RegisterUserTest extends BaseTest {
 
     @Severity(SeverityLevel.BLOCKER)
     @TmsLink("TC-1")
-    @Test(description = "Verify that it is possible to create a user")
+    @Test(description = "Verify user registration functionality")
     public void registerUser() {
         User user = TestDataGenerator.randomUser();
         deleteAfterTest(user);

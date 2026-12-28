@@ -23,7 +23,7 @@ public abstract class BaseTest {
 
     protected final ApiClient api = new ApiClient(ConfigReader.baseUrl(), ConfigReader.timeout());
 
-    private final List<User> accountsToDelete = new ArrayList<>();
+    private final ThreadLocal<List<User>> accountsToDelete = ThreadLocal.withInitial(ArrayList::new);
 
     /** The browser comes from the TestNG suite parameter, otherwise from configuration. */
     @Parameters("browser")
@@ -38,21 +38,20 @@ public abstract class BaseTest {
         DriverManager.quit();
     }
 
-    /** Removes accounts a test left behind, so a failed run does not pollute the site. */
     @AfterMethod(alwaysRun = true)
     public void deleteTestAccounts() {
+        List<User> accounts = accountsToDelete.get();
         try {
-            accountsToDelete.forEach(api::deleteAccount);
+            accounts.forEach(api::deleteAccount);
         } finally {
-            accountsToDelete.clear();
+            accounts.clear();
         }
     }
 
     protected void deleteAfterTest(User user) {
-        accountsToDelete.add(user);
+        accountsToDelete.get().add(user);
     }
 
-    /** Steps 1-3, common to every test case: open the site and check the home page. */
     protected HomePage openHomePage() {
         HomePage homePage = new HomePage(DriverManager.get()).open(ConfigReader.baseUrl());
         assertThat(homePage.isVisible()).as("Home page is not visible").isTrue();

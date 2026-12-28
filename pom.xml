@@ -14,6 +14,8 @@
         <selenium.version>4.55.0</selenium.version>
         <testng.version>7.13.0</testng.version>
         <suiteFile>src/test/resources/testng.xml</suiteFile>
+        <parallel.mode>none</parallel.mode>
+        <thread.count>1</thread.count>
         <allure.version>3.2.0</allure.version>
         <allure.report.version>2.46.2</allure.report.version>
         <aspectj.version>1.9.27</aspectj.version>
@@ -75,6 +77,8 @@
                     <suiteXmlFiles>
                         <suiteXmlFile>${suiteFile}</suiteXmlFile>
                     </suiteXmlFiles>
+                    <parallel>${parallel.mode}</parallel>
+                    <threadCount>${thread.count}</threadCount>
                     <!-- The AspectJ agent is what records @Step methods in the Allure report. -->
                     <argLine>-javaagent:"${settings.localRepository}/org/aspectj/aspectjweaver/${aspectj.version}/aspectjweaver-${aspectj.version}.jar"</argLine>
                     <systemPropertyVariables>

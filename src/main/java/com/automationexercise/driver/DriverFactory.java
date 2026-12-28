@@ -25,7 +25,7 @@ public final class DriverFactory {
             "ep1.adtrafficquality.google",
             "ep2.adtrafficquality.google");
 
-    private static final Dimension HEADLESS_SIZE = new Dimension(1920, 1080);
+    private static final Dimension WINDOW_SIZE = new Dimension(1440, 900);
 
     private DriverFactory() {
     }
@@ -35,11 +35,7 @@ public final class DriverFactory {
             case CHROME -> new ChromeDriver(chromeOptions(headless));
             case FIREFOX -> new FirefoxDriver(firefoxOptions(headless));
         };
-        if (headless) {
-            driver.manage().window().setSize(HEADLESS_SIZE);
-        } else {
-            driver.manage().window().maximize();
-        }
+        driver.manage().window().setSize(WINDOW_SIZE);
         return driver;
     }
 
