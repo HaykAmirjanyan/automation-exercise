@@ -1,58 +1,52 @@
 package com.automationexercise.tests;
 
+import com.automationexercise.constants.AccountInformationText;
+import com.automationexercise.constants.ConfirmationText;
+import com.automationexercise.constants.HeaderText;
+import com.automationexercise.constants.SignupLoginText;
+import io.qameta.allure.Epic;
+import io.qameta.allure.Feature;
+import io.qameta.allure.Severity;
+import io.qameta.allure.SeverityLevel;
+import io.qameta.allure.TmsLink;
 import com.automationexercise.base.BaseTest;
-import com.automationexercise.config.ConfigReader;
-import com.automationexercise.driver.DriverManager;
 import com.automationexercise.model.User;
-import com.automationexercise.pages.AccountCreatedPage;
-import com.automationexercise.pages.AccountDeletedPage;
 import com.automationexercise.pages.AccountInformationPage;
+import com.automationexercise.pages.ConfirmationPage;
 import com.automationexercise.pages.HomePage;
 import com.automationexercise.pages.SignupLoginPage;
 import com.automationexercise.utils.TestDataGenerator;
 import org.testng.annotations.Test;
 
-import static org.testng.Assert.assertEquals;
-import static org.testng.Assert.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 
+@Epic("Automation Exercise")
+@Feature("Account")
 public class RegisterUserTest extends BaseTest {
 
-    @Test(description = "Test Case 1: Register User")
+    @Severity(SeverityLevel.BLOCKER)
+    @TmsLink("TC-1")
+    @Test(description = "Verify that it is possible to create a user")
     public void registerUser() {
         User user = TestDataGenerator.randomUser();
-
-        // Steps 1-3
-        HomePage homePage = new HomePage(DriverManager.get()).open(ConfigReader.baseUrl());
-        assertTrue(homePage.isVisible(), "Home page is not visible");
-
-        // Steps 4-5
-        SignupLoginPage signupPage = homePage.clickSignupLogin();
-        assertEquals(signupPage.signupHeading(), "New User Signup!");
-
-        // Steps 6-8 (the site upper-cases headings with CSS)
+        deleteAfterTest(user);
+        HomePage homePage = openHomePage();
+        SignupLoginPage signupPage = homePage.header().clickSignupLogin();
+        assertThat(signupPage.signupHeading()).isEqualTo(SignupLoginText.NEW_USER_SIGNUP);
         AccountInformationPage accountPage = signupPage.signup(user.name(), user.email());
-        assertTrue(accountPage.heading().equalsIgnoreCase("Enter Account Information"),
-                "'ENTER ACCOUNT INFORMATION' is not visible");
-
-        // Steps 9-13
-        assertEquals(accountPage.prefilledName(), user.name());
-        assertEquals(accountPage.prefilledEmail(), user.email());
-        AccountCreatedPage createdPage = accountPage
+        assertThat(accountPage.accountInfoTitle()).isEqualTo(AccountInformationText.ENTER_ACCOUNT_INFORMATION_TITLE);
+        assertThat(accountPage.prefilledName()).isEqualTo(user.name());
+        assertThat(accountPage.prefilledEmail()).isEqualTo(user.email());
+        ConfirmationPage createdPage = accountPage
                 .fillAccountDetails(user)
                 .subscribeToNewsletterAndOffers()
                 .fillAddressDetails(user)
                 .createAccount();
-
-        // Step 14
-        assertTrue(createdPage.heading().equalsIgnoreCase("Account Created!"), "'ACCOUNT CREATED!' is not visible");
-
-        // Steps 15-16
+        assertThat(createdPage.heading()).isEqualTo(ConfirmationText.ACCOUNT_CREATED);
         homePage = createdPage.clickContinue();
-        assertEquals(homePage.loggedInText(), "Logged in as " + user.name());
-
-        // Steps 17-18
-        AccountDeletedPage deletedPage = homePage.clickDeleteAccount();
-        assertTrue(deletedPage.heading().equalsIgnoreCase("Account Deleted!"), "'ACCOUNT DELETED!' is not visible");
-        assertTrue(deletedPage.clickContinue().isVisible(), "Home page is not visible after deleting the account");
+        assertThat(homePage.header().loggedInText()).isEqualTo(HeaderText.LOGGED_IN_AS + " " + user.name());
+        ConfirmationPage deletedPage = homePage.header().clickDeleteAccount();
+        assertThat(deletedPage.heading()).isEqualTo(ConfirmationText.ACCOUNT_DELETED);
+        assertThat(deletedPage.clickContinue().isVisible()).as( "Home page is not visible after deleting the account").isTrue();
     }
 }

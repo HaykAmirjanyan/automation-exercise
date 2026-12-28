@@ -1,5 +1,6 @@
 package com.automationexercise.utils;
 
+import com.automationexercise.model.PaymentCard;
 import com.automationexercise.model.User;
 
 import java.time.LocalDate;
@@ -29,5 +30,11 @@ public final class TestDataGenerator {
                 "Toronto",
                 "M5V 2T6",
                 "+14165550100");
+    }
+
+    /** Dummy card; the site does not charge or validate it. */
+    public static PaymentCard paymentCard(User user) {
+        return new PaymentCard(user.firstName() + " " + user.lastName(), "4111111111111111", "311", "12",
+                String.valueOf(LocalDate.now().getYear() + 2));
     }
 }

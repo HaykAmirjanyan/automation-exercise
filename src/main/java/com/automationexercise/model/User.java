@@ -1,5 +1,7 @@
 package com.automationexercise.model;
 
+import org.jspecify.annotations.NonNull;
+
 import java.time.LocalDate;
 
 public record User(
@@ -22,5 +24,11 @@ public record User(
     public enum Title {
         MR,
         MRS
+    }
+
+    /** Keeps the password out of logs and reports. */
+    @Override
+    public @NonNull String toString() {
+        return "User[name=" + name + ", email=" + email + "]";
     }
 }

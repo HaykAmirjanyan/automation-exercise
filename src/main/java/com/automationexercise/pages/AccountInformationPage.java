@@ -1,5 +1,8 @@
 package com.automationexercise.pages;
 
+import io.qameta.allure.Step;
+import io.qameta.allure.Param;
+import io.qameta.allure.model.Parameter;
 import com.automationexercise.model.User;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
@@ -8,7 +11,7 @@ import org.openqa.selenium.support.FindBy;
 public class AccountInformationPage extends BasePage {
 
     @FindBy(css = ".login-form h2.title b")
-    private WebElement heading;
+    private WebElement accountInfoTitle;
 
     @FindBy(id = "id_gender1")
     private WebElement mrRadio;
@@ -77,8 +80,8 @@ public class AccountInformationPage extends BasePage {
         super(driver);
     }
 
-    public String heading() {
-        return actions.text(heading);
+    public String accountInfoTitle() {
+        return actions.text(accountInfoTitle);
     }
 
     public String prefilledName() {
@@ -89,8 +92,8 @@ public class AccountInformationPage extends BasePage {
         return actions.value(emailInput);
     }
 
-    /** Title, password and date of birth. Name and email are prefilled by the site. */
-    public AccountInformationPage fillAccountDetails(User user) {
+    @Step("Fill account details")
+    public AccountInformationPage fillAccountDetails(@Param(mode = Parameter.Mode.HIDDEN) User user) {
         actions.click(user.title() == User.Title.MR ? mrRadio : mrsRadio);
         actions.type(passwordInput, user.password());
         actions.selectByValue(daySelect, String.valueOf(user.dateOfBirth().getDayOfMonth()));
@@ -99,13 +102,15 @@ public class AccountInformationPage extends BasePage {
         return this;
     }
 
+    @Step("Subscribe to the newsletter and special offers")
     public AccountInformationPage subscribeToNewsletterAndOffers() {
         check(newsletterCheckbox);
         check(specialOffersCheckbox);
         return this;
     }
 
-    public AccountInformationPage fillAddressDetails(User user) {
+    @Step("Fill address details")
+    public AccountInformationPage fillAddressDetails(@Param(mode = Parameter.Mode.HIDDEN) User user) {
         actions.type(firstNameInput, user.firstName());
         actions.type(lastNameInput, user.lastName());
         actions.type(companyInput, user.company());
@@ -119,9 +124,10 @@ public class AccountInformationPage extends BasePage {
         return this;
     }
 
-    public AccountCreatedPage createAccount() {
+    @Step("Click Create Account")
+    public ConfirmationPage createAccount() {
         actions.click(createAccountButton);
-        return new AccountCreatedPage(driver);
+        return new ConfirmationPage(driver);
     }
 
     private void check(WebElement checkbox) {

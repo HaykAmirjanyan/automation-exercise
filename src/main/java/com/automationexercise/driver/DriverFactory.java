@@ -6,7 +6,6 @@ import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
 import org.openqa.selenium.firefox.FirefoxDriver;
 import org.openqa.selenium.firefox.FirefoxOptions;
-import org.openqa.selenium.safari.SafariDriver;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -20,7 +19,13 @@ public final class DriverFactory {
             "tpc.googlesyndication.com",
             "googleads.g.doubleclick.net",
             "securepubads.g.doubleclick.net",
-            "fundingchoicesmessages.google.com");
+            "fundingchoicesmessages.google.com",
+            "adservice.google.com",
+            "www.googleadservices.com",
+            "ep1.adtrafficquality.google",
+            "ep2.adtrafficquality.google");
+
+    private static final Dimension HEADLESS_SIZE = new Dimension(1920, 1080);
 
     private DriverFactory() {
     }
@@ -29,10 +34,12 @@ public final class DriverFactory {
         WebDriver driver = switch (browser) {
             case CHROME -> new ChromeDriver(chromeOptions(headless));
             case FIREFOX -> new FirefoxDriver(firefoxOptions(headless));
-            // Safari has no headless mode and no option for blocking hosts.
-            case SAFARI -> new SafariDriver();
         };
-        driver.manage().window().setSize(new Dimension(1440, 900));
+        if (headless) {
+            driver.manage().window().setSize(HEADLESS_SIZE);
+        } else {
+            driver.manage().window().maximize();
+        }
         return driver;
     }
 
